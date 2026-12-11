@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>frame-ticker — Live Canvas Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+      gap: 16px;
+    }
+    h1 { font-size: 1.2rem; font-weight: 600; }
+    canvas {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      max-width: 100%;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    button {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: #238636;
+      border-color: #2ea043;
+      font-weight: 600;
+    }
+    .stats {
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <h1>frame-ticker — Fixed-FPS Canvas Demo</h1>
+  <canvas id="stage" width="360" height="220"></canvas>
+  <div class="stats" id="stats">Target: 24 FPS | Actual: -- FPS | Frame: 0</div>
+  <div class="controls">
+    <button data-fps="12">12 FPS</button>
+    <button data-fps="24" class="active">24 FPS</button>
+    <button data-fps="60">60 FPS</button>
+    <button id="toggle">Pause</button>
+  </div>
+
+  <script type="module">
+    import { createFrameTicker } from './index.js';
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const statsEl = document.getElementById('stats');
+    const toggleBtn = document.getElementById('toggle');
+    const fpsButtons = document.querySelectorAll('button[data-fps]');
+
+    let currentTarget = 24;
+    let actualFps = 24;
+    let angle = 0;
+
+    const ticker = createFrameTicker({
+      fps: currentTarget,
+      onFrame: ({ frame, delta }) => {
+        angle += (delta / 1000) * 2.5;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        ctx.strokeStyle = '#30363d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 65, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const x = cx + Math.cos(angle) * 65;
+        const y = cy + Math.sin(angle) * 65;
+        ctx.fillStyle = '#58a6ff';
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        statsEl.textContent = `Target: ${currentTarget} FPS | Actual: ${actualFps} FPS | Frame: ${frame}`;
+      },
+      onFpsUpdate: (fps) => {
+        actualFps = fps;
+      }
+    });
+
+    fpsButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fpsButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTarget = Number(btn.dataset.fps);
+        ticker.setFps(currentTarget);
+      });
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      if (ticker.isRunning()) {
+        ticker.stop();
+        toggleBtn.textContent = 'Resume';
+      } else {
+        ticker.start();
+        toggleBtn.textContent = 'Pause';
+      }
+    });
+
+    ticker.start();
+  </script>
+</body>
+</html>
