@@ -1,0 +1,9 @@
+{
+  "name": "frame-ticker",
+  "version": "1.0.0",
+  "description": "Zero-dependency fixed-FPS animation loop controller for HTML5 Canvas and browser games.",
+  "main": "index.js",
+  "type": "module",
+  "keywords": ["canvas", "animation", "fps", "game-loop", "requestanimationframe"],
+  "license": "MIT"
+}
